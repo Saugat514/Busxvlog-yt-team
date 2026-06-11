@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Busxvlog – Powerful Team</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@400;600;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --red:    #FF2D55;
+    --gold:   #FFD700;
+    --blue:   #00C6FF;
+    --dark:   #0A0A14;
+    --mid:    #12122A;
+    --glow:   #FF2D5588;
+  }
+
+  html, body {
+    width: 100%; min-height: 100vh;
+    background: var(--dark);
+    font-family: 'Rajdhani', sans-serif;
+    overflow-x: hidden;
+    color: #fff;
+  }
+
+  /* ══════════════════════════════
+     BURGER LOADER
+  ══════════════════════════════ */
+  #loader-screen {
+    position: fixed; inset: 0;
+    background: var(--dark);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    z-index: 9999;
+    transition: opacity .6s ease .2s, visibility .6s ease .2s;
+  }
+  #loader-screen.hide { opacity: 0; visibility: hidden; }
+
+  .burger-wrap { position: relative; width: 120px; height: 90px; }
+
+  /* Bun top */
+  .bun-top {
+    position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+    width: 110px; height: 30px;
+    background: linear-gradient(180deg,#c87941 0%,#e8953a 100%);
+    border-radius: 55px 55px 6px 6px;
+    animation: bunBounce 1s ease-in-out infinite alternate;
+    box-shadow: 0 0 18px #e8953a88;
+  }
+  .bun-top::before {
+    content:''; position:absolute; top:6px; left:18px;
+    width:70px; height:8px;
+    background:rgba(255,255,255,.18); border-radius:4px;
+  }
+
+  /* Sesame seeds */
+  .bun-top::after {
+    content:''; position:absolute; top:8px; left:22px;
+    width:6px; height:4px;
+    background:#f5c36a; border-radius:50%;
+    box-shadow: 14px 0 0 #f5c36a, 28px -2px 0 #f5c36a, 42px 1px 0 #f5c36a, 56px -1px 0 #f5c36a;
+  }
+
+  /* Patty */
+  .patty {
+    position: absolute; top: 36px; left: 50%; transform: translateX(-50%);
+    width: 106px; height: 14px;
+    background: linear-gradient(180deg,#7a3e1a 0%,#5c2d0e 100%);
+    border-radius: 4px;
+    animation: pattyPulse 1s ease-in-out infinite alternate;
+    box-shadow: 0 0 10px #7a3e1a88;
+  }
+
+  /* Lettuce */
+  .lettuce {
+    position: absolute; top: 46px; left: 50%; transform: translateX(-50%);
+    width: 112px; height: 10px;
+    background: #3cb04a;
+    border-radius: 0 0 4px 4px;
+    clip-path: polygon(0% 100%,5% 0%,10% 60%,15% 0%,20% 60%,25% 0%,30% 60%,35% 0%,40% 60%,45% 0%,50% 60%,55% 0%,60% 60%,65% 0%,70% 60%,75% 0%,80% 60%,85% 0%,90% 60%,95% 0%,100% 100%);
+  }
+
+  /* Cheese */
+  .cheese {
+    position: absolute; top: 52px; left: 50%; transform: translateX(-50%);
+    width: 114px; height: 8px;
+    background: #FFC107;
+    border-radius: 2px;
+  }
+
+  /* Bun bottom */
+  .bun-bottom {
+    position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 110px; height: 22px;
+    background: linear-gradient(0deg,#c87941 0%,#e8953a 100%);
+    border-radius: 6px 6px 55px 55px;
+    animation: bunBounce 1s ease-in-out infinite alternate-reverse;
+    box-shadow: 0 0 18px #e8953a88;
+  }
+
+  @keyframes bunBounce {
+    from { transform: translateX(-50%) translateY(0); }
+    to   { transform: translateX(-50%) translateY(-8px); }
+  }
+  @keyframes pattyPulse {
+    from { transform: translateX(-50%) scaleX(1); }
+    to   { transform: translateX(-50%) scaleX(1.04); }
+  }
+
+  .loader-text {
+    margin-top: 24px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 13px; letter-spacing: 4px;
+    color: var(--gold);
+    text-transform: uppercase;
+    animation: blink 1s ease-in-out infinite;
+  }
+  @keyframes blink { 50% { opacity: .3; } }
+
+  /* Progress bar */
+  .progress-bar {
+    margin-top: 16px; width: 160px; height: 4px;
+    background: rgba(255,255,255,.1); border-radius: 2px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; width: 0%; background: linear-gradient(90deg,var(--red),var(--gold));
+    border-radius: 2px; transition: width .05s linear;
+  }
+
+  /* ══════════════════════════════
+     MAIN CONTENT
+  ══════════════════════════════ */
+  #main { opacity: 0; transition: opacity 1s ease; }
+  #main.show { opacity: 1; }
+
+  /* Stars bg */
+  .stars {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    overflow: hidden;
+  }
+  .star {
+    position: absolute; border-radius: 50%;
+    background: #fff; animation: twinkle var(--d) ease-in-out infinite;
+  }
+  @keyframes twinkle { 0%,100%{opacity:.1} 50%{opacity:.9} }
+
+  /* Header */
+  header {
+    position: relative; z-index: 10;
+    text-align: center; padding: 60px 20px 0;
+  }
+
+  .yt-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--red); border-radius: 6px;
+    padding: 6px 16px; font-size: 13px; font-weight: 700;
+    letter-spacing: 1px; text-transform: uppercase;
+    margin-bottom: 18px;
+    box-shadow: 0 0 24px var(--glow);
+    animation: badgePulse 2s ease-in-out infinite;
+  }
+  .yt-badge svg { width: 18px; height: 18px; fill:#fff; }
+  @keyframes badgePulse { 50%{ box-shadow: 0 0 40px var(--glow); } }
+
+  h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(2.2rem, 8vw, 5rem);
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--gold) 0%, #fff 50%, var(--blue) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.1; margin-bottom: 12px;
+    text-shadow: none;
+    filter: drop-shadow(0 0 20px rgba(255,215,0,.4));
+  }
+
+  .tagline {
+    font-size: 1.1rem; letter-spacing: 3px; color: rgba(255,255,255,.55);
+    text-transform: uppercase; margin-bottom: 10px;
+  }
+
+  .channel-sub {
+    font-family:'Orbitron',sans-serif; font-size:.75rem;
+    letter-spacing:5px; color:var(--blue); text-transform:uppercase;
+    margin-bottom: 50px;
+  }
+
+  /* ══════════════════════════════
+     HEART SHAPE
+  ══════════════════════════════ */
+  .heart-section {
+    position: relative; z-index: 10;
+    display: flex; justify-content: center;
+    margin-bottom: 10px;
+  }
+
+  .heart-container {
+    position: relative; width: 380px; height: 380px;
+  }
+
+  /* SVG heart outline */
+  .heart-svg {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    animation: heartbeat 1.6s ease-in-out infinite;
+    filter: drop-shadow(0 0 20px var(--red));
+  }
+  .heart-svg path {
+    fill: none; stroke: var(--red); stroke-width: 2;
+    stroke-dasharray: 800;
+    stroke-dashoffset: 800;
+    animation: drawHeart 2s ease forwards .4s;
+  }
+  @keyframes drawHeart {
+    to { stroke-dashoffset: 0; }
+  }
+  @keyframes heartbeat {
+    0%,100%{ transform: scale(1); }
+    14%    { transform: scale(1.05); }
+    28%    { transform: scale(1); }
+    42%    { transform: scale(1.03); }
+    70%    { transform: scale(1); }
+  }
+
+  /* Heart glow fill */
+  .heart-fill {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; animation: fillFade 1s ease forwards 2.2s;
+  }
+  .heart-fill svg { width: 100%; height: 100%;
+    filter: drop-shadow(0 0 30px var(--red));
+  }
+  .heart-fill svg path { fill: rgba(255,45,85,.12); }
+  @keyframes fillFade { to { opacity:1; } }
+
+  /* Member avatars on heart path */
+  .member-dot {
+    position: absolute;
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+    background: var(--mid);
+    border: 2px solid var(--red);
+    box-shadow: 0 0 16px var(--glow), inset 0 0 10px rgba(255,45,85,.1);
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0;
+    cursor: default;
+    transition: box-shadow .3s, border-color .3s;
+    z-index: 20;
+  }
+  .member-dot:hover {
+    box-shadow: 0 0 30px var(--red), inset 0 0 20px rgba(255,45,85,.2);
+    border-color: var(--gold);
+  }
+  .member-dot .avatar-icon { font-size: 22px; line-height: 1; }
+  .member-dot .dot-num {
+    font-family:'Orbitron',sans-serif; font-size:9px;
+    color: var(--gold); margin-top:2px;
+  }
+
+  .member-dot.appear {
+    animation: popIn .6s cubic-bezier(.34,1.56,.64,1) forwards;
+  }
+  @keyframes popIn {
+    to { transform: translate(-50%,-50%) scale(1); opacity:1; }
+  }
+
+  /* Center badge */
+  .center-badge {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%,-50%) scale(0);
+    text-align: center; z-index: 25;
+    opacity: 0; animation: popIn .8s cubic-bezier(.34,1.56,.64,1) forwards 3.5s;
+  }
+  .center-badge .cb-icon { font-size: 2.2rem; line-height:1; }
+  .center-badge .cb-text {
+    font-family:'Orbitron',sans-serif; font-size: 8px;
+    color: var(--gold); letter-spacing:2px; margin-top:4px;
+    text-transform: uppercase;
+  }
+
+  /* ══════════════════════════════
+     INTRO CARDS (one-by-one)
+  ══════════════════════════════ */
+  .intro-section {
+    position: relative; z-index: 10;
+    max-width: 720px; margin: 0 auto;
+    padding: 20px 20px 80px;
+  }
+
+  .section-title {
+    font-family:'Orbitron',sans-serif;
+    font-size: .8rem; letter-spacing:5px;
+    color: var(--red); text-transform:uppercase;
+    text-align:center; margin-bottom:32px;
+  }
+
+  .member-card {
+    display: flex; align-items: center; gap: 20px;
+    background: linear-gradient(135deg, rgba(255,45,85,.06) 0%, rgba(0,198,255,.06) 100%);
+    border: 1px solid rgba(255,45,85,.2);
+    border-radius: 12px; padding: 18px 22px;
+    margin-bottom: 14px;
+    transform: translateX(-60px); opacity: 0;
+    transition: transform .55s cubic-bezier(.22,1,.36,1), opacity .55s ease,
+                box-shadow .3s ease, border-color .3s ease;
+    position: relative; overflow: hidden;
+  }
+  .member-card::before {
+    content:''; position:absolute; left:0; top:0; bottom:0;
+    width: 3px; background: linear-gradient(180deg, var(--red), var(--blue));
+    border-radius: 3px 0 0 3px;
+  }
+  .member-card:hover {
+    box-shadow: 0 4px 30px rgba(255,45,85,.2);
+    border-color: rgba(255,45,85,.45);
+  }
+  .member-card.slide-in { transform: translateX(0); opacity: 1; }
+
+  .card-num {
+    font-family:'Orbitron',sans-serif;
+    font-size: 1.6rem; font-weight:900;
+    color: rgba(255,45,85,.25);
+    min-width: 40px; text-align: center;
+    line-height: 1;
+  }
+
+  .card-icon { font-size: 2rem; line-height:1; }
+
+  .card-info { flex: 1; }
+  .card-name {
+    font-family:'Orbitron',sans-serif;
+    font-size: clamp(.85rem,3vw,1.1rem);
+    font-weight: 700; color: #fff;
+    margin-bottom: 4px;
+  }
+  .card-role {
+    font-size: .8rem; letter-spacing:2px;
+    color: rgba(255,255,255,.4); text-transform: uppercase;
+  }
+
+  .card-badge {
+    font-size: .65rem; letter-spacing:1px;
+    background: linear-gradient(90deg,var(--red),var(--gold));
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    background-clip:text;
+    font-weight:700; text-transform:uppercase;
+    white-space:nowrap;
+  }
+
+  /* ══════════════════════════════
+     FOOTER
+  ══════════════════════════════ */
+  footer {
+    position: relative; z-index:10;
+    text-align:center; padding: 30px 20px 50px;
+    border-top: 1px solid rgba(255,255,255,.06);
+  }
+  .footer-logo {
+    font-family:'Orbitron',sans-serif; font-size:1.4rem;
+    font-weight:900; letter-spacing:3px;
+    background: linear-gradient(90deg,var(--red),var(--gold));
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    background-clip:text; margin-bottom:8px;
+  }
+  .footer-sub {
+    font-size:.75rem; letter-spacing:3px;
+    color:rgba(255,255,255,.25); text-transform:uppercase;
+  }
+
+  /* Floating hearts */
+  .float-heart {
+    position: fixed; pointer-events:none; z-index:1;
+    animation: floatUp var(--dur) ease-in forwards;
+    font-size: var(--sz);
+    opacity: .6;
+  }
+  @keyframes floatUp {
+    0%  { transform: translateY(0) rotate(0deg); opacity:.6; }
+    100%{ transform: translateY(-100vh) rotate(20deg); opacity:0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══ LOADER ═══ -->
+<div id="loader-screen">
+  <div class="burger-wrap">
+    <div class="bun-top"></div>
+    <div class="patty"></div>
+    <div class="lettuce"></div>
+    <div class="cheese"></div>
+    <div class="bun-bottom"></div>
+  </div>
+  <p class="loader-text">Loading…</p>
+  <div class="progress-bar"><div class="progress-fill" id="prog"></div></div>
+</div>
+
+<!-- ═══ STARS ═══ -->
+<div class="stars" id="stars"></div>
+
+<!-- ═══ MAIN ═══ -->
+<div id="main">
+
+  <header>
+    <div class="yt-badge">
+      <svg viewBox="0 0 24 24"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1C24 15.9 24 12 24 12s0-3.9-.5-5.8zM9.7 15.5V8.5l6.3 3.5-6.3 3.5z"/></svg>
+      YouTube Channel
+    </div>
+    <h1>BUSXVLOG</h1>
+    <p class="tagline">Powerful Team · Next Route</p>
+    <p class="channel-sub">BUSSID Powerful Team</p>
+  </header>
+
+  <!-- ═══ HEART ═══ -->
+  <div class="heart-section">
+    <div class="heart-container" id="heartContainer">
+
+      <!-- SVG heart outline -->
+      <svg class="heart-svg" viewBox="0 0 200 190" xmlns="http://www.w3.org/2000/svg">
+        <path d="M100,170 C100,170 20,110 20,60 C20,35 40,15 65,15 C80,15 93,23 100,35 C107,23 120,15 135,15 C160,15 180,35 180,60 C180,110 100,170 100,170 Z"/>
+      </svg>
+
+      <!-- Heart fill glow -->
+      <div class="heart-fill">
+        <svg viewBox="0 0 200 190" xmlns="http://www.w3.org/2000/svg">
+          <path d="M100,170 C100,170 20,110 20,60 C20,35 40,15 65,15 C80,15 93,23 100,35 C107,23 120,15 135,15 C160,15 180,35 180,60 C180,110 100,170 100,170 Z"/>
+        </svg>
+      </div>
+
+      <!-- Member dots (positioned on heart curve) -->
+      <!-- positions as % of container: left%, top% -->
+      <div class="member-dot" id="dot0" style="left:50%;top:18%"><span class="avatar-icon">🚌</span><span class="dot-num">CH</span></div>
+      <div class="member-dot" id="dot1" style="left:22%;top:42%"><span class="avatar-icon">🎮</span><span class="dot-num">01</span></div>
+      <div class="member-dot" id="dot2" style="left:34%;top:72%"><span class="avatar-icon">👶</span><span class="dot-num">02</span></div>
+      <div class="member-dot" id="dot3" style="left:66%;top:72%"><span class="avatar-icon">✈️</span><span class="dot-num">03</span></div>
+      <div class="member-dot" id="dot4" style="left:78%;top:42%"><span class="avatar-icon">⚡</span><span class="dot-num">04</span></div>
+      <div class="member-dot" id="dot5" style="left:50%;top:88%"><span class="avatar-icon">🎵</span><span class="dot-num">05</span></div>
+
+      <!-- Center -->
+      <div class="center-badge">
+        <div class="cb-icon">💪</div>
+        <div class="cb-text">Team</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ INTRO CARDS ═══ -->
+  <div class="intro-section">
+    <p class="section-title">⟡ Meet The Team ⟡</p>
+
+    <div class="member-card" id="card0">
+      <div class="card-num">CH</div>
+      <div class="card-icon">🚌</div>
+      <div class="card-info">
+        <div class="card-name">Busxvlog</div>
+        <div class="card-role">Channel · Creator · Leader</div>
+      </div>
+      <div class="card-badge">Main Channel</div>
+    </div>
+
+    <div class="member-card" id="card1">
+      <div class="card-num">01</div>
+      <div class="card-icon">🎮</div>
+      <div class="card-info">
+        <div class="card-name">Arisu Gaming 2.0</div>
+        <div class="card-role">Gaming · Content Creator</div>
+      </div>
+      <div class="card-badge">Pro Gamer</div>
+    </div>
+
+    <div class="member-card" id="card2">
+      <div class="card-num">02</div>
+      <div class="card-icon">👶</div>
+      <div class="card-info">
+        <div class="card-name">Baby Boss Nepal</div>
+        <div class="card-role">Content · Entertainment</div>
+      </div>
+      <div class="card-badge">Rising Star</div>
+    </div>
+
+    <div class="member-card" id="card3">
+      <div class="card-num">03</div>
+      <div class="card-icon">✈️</div>
+      <div class="card-info">
+        <div class="card-name">Busxpilot</div>
+        <div class="card-role">Pilot · Bus Simulator Pro</div>
+      </div>
+      <div class="card-badge">Co-Pilot</div>
+    </div>
+
+    <div class="member-card" id="card4">
+      <div class="card-num">04</div>
+      <div class="card-icon">⚡</div>
+      <div class="card-info">
+        <div class="card-name">Prajwol Baniya</div>
+        <div class="card-role">YouTuber · Creator</div>
+      </div>
+      <div class="card-badge">Squad Elite</div>
+    </div>
+
+    <div class="member-card" id="card5">
+      <div class="card-num">05</div>
+      <div class="card-icon">🎵</div>
+      <div class="card-info">
+        <div class="card-name">Sandesh 07</div>
+        <div class="card-role">YouTuber · Vibes King</div>
+      </div>
+      <div class="card-badge">Squad Elite</div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-logo">BUSXVLOG</div>
+    <div class="footer-sub">Next Route 💪 Powerful Team · Nepal</div>
+  </footer>
+</div>
+
+<script>
+/* ── Stars ── */
+const starsEl = document.getElementById('stars');
+for (let i = 0; i < 120; i++) {
+  const s = document.createElement('div');
+  s.className = 'star';
+  const size = Math.random() * 2.5 + .5;
+  s.style.cssText = `
+    width:${size}px;height:${size}px;
+    left:${Math.random()*100}%;top:${Math.random()*100}%;
+    --d:${(Math.random()*4+2).toFixed(1)}s;
+    animation-delay:${(Math.random()*6).toFixed(1)}s
+  `;
+  starsEl.appendChild(s);
+}
+
+/* ── Loader progress ── */
+const prog = document.getElementById('prog');
+const loaderScreen = document.getElementById('loader-screen');
+const main = document.getElementById('main');
+let pct = 0;
+const iv = setInterval(() => {
+  pct += Math.random() * 4 + 1;
+  if (pct >= 100) { pct = 100; clearInterval(iv); finishLoad(); }
+  prog.style.width = pct + '%';
+}, 60);
+
+function finishLoad() {
+  setTimeout(() => {
+    loaderScreen.classList.add('hide');
+    main.classList.add('show');
+    startAnimations();
+  }, 300);
+}
+
+/* ── Heart dots appear one-by-one ── */
+function startAnimations() {
+  const dots = [0,1,2,3,4,5];
+  dots.forEach((i, idx) => {
+    setTimeout(() => {
+      document.getElementById('dot'+i).classList.add('appear');
+    }, 600 + idx * 350);
+  });
+
+  /* Cards slide in after dots */
+  const totalDots = 6;
+  const cardDelay = 600 + totalDots * 350 + 400;
+  [0,1,2,3,4,5].forEach((i, idx) => {
+    setTimeout(() => {
+      document.getElementById('card'+i).classList.add('slide-in');
+    }, cardDelay + idx * 200);
+  });
+
+  /* Floating hearts */
+  setInterval(spawnHeart, 1200);
+}
+
+function spawnHeart() {
+  const h = document.createElement('div');
+  h.className = 'float-heart';
+  const emojis = ['❤️','💛','💙','💜','🧡'];
+  h.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+  h.style.cssText = `
+    left:${Math.random()*100}vw;
+    bottom: -40px;
+    --dur:${(Math.random()*4+5).toFixed(1)}s;
+    --sz:${(Math.random()*16+12).toFixed(0)}px;
+  `;
+  document.body.appendChild(h);
+  setTimeout(() => h.remove(), 10000);
+}
+</script>
+</body>
+</html>
